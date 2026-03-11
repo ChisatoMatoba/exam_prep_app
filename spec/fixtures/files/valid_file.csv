@@ -23,3 +23,5 @@ end
 p str.reverse
 p ""world"".reverse
 ```","`str`は通常のStringオブジェクトですが、`reverse`メソッドをオーバーライドしています。そのため、`str.reverse`を呼び出すと、通常のString#reverseではなく、オーバーライドされたメソッドが実行されます。一方、`""world"".reverse`は通常のStringクラスのメソッドが実行されます。","`\""olleh!\""`と`\""dlrow\""`が表示される。~true,, `\""olleh!\""`と`\""world\""`が表示される。~false,, `\""hello\""`と`\""dlrow\""`が表示される。~false,, `エラーが発生する。`~false"
+
+4,"4問目のサンプル問題です。この問題は無視されます。","4問目の解説です。","`選択肢A（正解）`~true,, `選択肢B`~false,, `選択肢C`~false,, `選択肢D`~false"

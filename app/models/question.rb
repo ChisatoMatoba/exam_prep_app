@@ -30,8 +30,10 @@ class Question < ApplicationRecord
   class << self
     def import(file, question_category, overwrite)
       CSV.foreach(file.path, headers: true) do |row|
-        question = question_category.questions.find_by(number: row['number'])
+        # 空行の場合はそれ以降を無視して正常終了
+        break if row.fields.all? { |f| f.nil? || f.to_s.strip.empty? }
 
+        question = question_category.questions.find_by(number: row['number'])
         if question
           overwrite_question_choices(question, row) if overwrite
         else

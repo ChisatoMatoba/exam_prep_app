@@ -110,5 +110,12 @@ RSpec.describe Question, type: :model do
       expect { Question.import(invalid_format_file, question_category, false) }
         .to raise_error(CSV::MalformedCSVError, "Any value after quoted field isn't allowed in line 4.")
     end
+
+    it '途中に空行がある場合、空行以降の問題は読み込まれず、正常終了すること' do
+      expect { Question.import(file, question_category, false) }
+        .to change(Question, :count).by(3)
+        .and change(Choice, :count).by(12)
+      expect(question_category.questions.find_by(number: 4)).to be_nil
+    end
   end
 end

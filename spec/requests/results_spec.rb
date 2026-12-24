@@ -20,6 +20,45 @@ RSpec.describe 'Results', type: :request do
       expect(response).to have_http_status(:success)
       expect(response.body).to include('基礎力確認問題', '問題数: 3', '正答率: 66.67 %', '2025-06-01 12:00:00')
     end
+
+    context '他のユーザーの成績の場合' do
+      let(:other_user) { create(:user) }
+
+      before do
+        create(:quiz_result, user: other_user, question_category: question_category, session_ts: session_ts,
+                             question: create(:question, question_category: question_category))
+      end
+
+      it '一般ユーザーは表示できず、マイページにリダイレクトされること' do
+        [{ session_ts: session_ts }, { session_ts: session_ts, user_id: other_user.id }].each do |params|
+          get results_path(params)
+          expect(response).to redirect_to(user_path(user))
+          expect(flash[:alert]).to eq('成績が見つかりませんでした。')
+        end
+      end
+
+      it '同じ日時に自分の成績があるとき、自分の成績だけが表示されること' do
+        create(:quiz_result, user: user, question_category: question_category, session_ts: session_ts,
+                             question: create(:question, question_category: question_category))
+
+        get results_path(session_ts: session_ts)
+        expect(response.body).to include('問題数: 1')
+      end
+
+      it 'オーナーは、対象のユーザーのマイページから表示できること' do
+        sign_in create(:user, :owner)
+        get user_path(other_user)
+        get Capybara.string(response.body).find_link('基礎力確認問題')[:href]
+        expect(response).to have_http_status(:success)
+        expect(response.body).to include('問題数: 1')
+
+        # 問題ページを開いて結果ページに戻っても、同じユーザーの成績が表示されること
+        get Capybara.string(response.body).find_link('問題と解説を見る')[:href]
+        get Capybara.string(response.body).find_link('←結果ページに戻る')[:href]
+        expect(response).to have_http_status(:success)
+        expect(response.body).to include('問題数: 1')
+      end
+    end
   end
 
   describe 'GET /results/:id' do
@@ -36,16 +75,46 @@ RSpec.describe 'Results', type: :request do
   end
 
   describe 'DELETE /results/:id' do
-    it '指定したセッションの成績だけが削除されること' do
-      pending 'ResultsController#destroy が Relation に対して user_id を呼んでいて例外になる'
+    let(:other_user) { create(:user) }
+    let(:question) { create(:question, question_category: question_category) }
 
-      question = create(:question, question_category: question_category)
-      create_list(:quiz_result, 2, user: user, question_category: question_category, question: question, session_ts: session_ts)
-      other_result = create(:quiz_result, user: user, question_category: question_category, question: question, session_ts: session_ts + 1)
+    def create_result(user, session_ts)
+      create(:quiz_result, user: user, question_category: question_category, question: question, session_ts: session_ts)
+    end
 
-      delete result_path(user, session_ts: session_ts)
-      expect(response).to redirect_to(user_path(user))
-      expect(user.quiz_results).to contain_exactly(other_result)
+    context '自分の成績の場合' do
+      it 'マイページの削除リンクから、そのセッションの成績だけが削除されること' do
+        2.times { create_result(user, session_ts) }
+        get user_path(user)
+        delete_path = Capybara.string(response.body).find('table.table-striped').find_link('削除')[:href]
+        other_session_result = create_result(user, session_ts + 1)
+        other_user_result = create_result(other_user, session_ts)
+
+        delete delete_path
+        expect(response).to redirect_to(user_path(user))
+        expect(flash[:notice]).to eq('クイズ結果が正常に削除されました。')
+        expect(QuizResult.all).to contain_exactly(other_session_result, other_user_result)
+      end
+    end
+
+    context '他のユーザーの成績の場合' do
+      before { create_result(other_user, session_ts) }
+
+      it '一般ユーザーは削除できないこと' do
+        expect { delete result_path(session_ts, user_id: other_user.id) }.not_to change(QuizResult, :count)
+        expect(response).to redirect_to(user_path(user))
+        expect(flash[:alert]).to eq('削除するデータが見つかりませんでした。')
+      end
+
+      it 'オーナーは、対象のユーザーの成績だけを削除でき、そのユーザーのマイページに戻ること' do
+        owner = create(:user, :owner)
+        owner_result = create_result(owner, session_ts)
+
+        sign_in owner
+        delete result_path(session_ts, user_id: other_user.id)
+        expect(response).to redirect_to(user_path(other_user))
+        expect(QuizResult.all).to contain_exactly(owner_result)
+      end
     end
   end
 end

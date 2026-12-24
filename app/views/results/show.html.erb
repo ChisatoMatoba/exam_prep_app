@@ -34,6 +34,6 @@
       </div>
     </div>
 
-    <%= link_to '←結果ページに戻る', results_path(@question.question_category, session_ts: @session_ts), class: "btn  btn-outline-warning" %>
+    <%= link_to '←結果ページに戻る', results_path(session_ts: @session_ts, user_id: params[:user_id]), class: "btn  btn-outline-warning" %>
   </div>
 </body>

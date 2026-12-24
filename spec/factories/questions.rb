@@ -1,7 +1,7 @@
 FactoryBot.define do
   factory :question do
     question_category
-    number { SecureRandom.random_number(10_000) }
+    sequence(:number)
     content { Faker::Lorem.sentence }
     explanation { Faker::Lorem.sentence }
   end

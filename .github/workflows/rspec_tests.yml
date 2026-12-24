@@ -26,10 +26,9 @@ jobs:
     steps:
       - uses: actions/checkout@v2
 
+      # バージョンは .ruby-version から読み込まれる
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: 3.3.0
 
       - name: Install dependencies
         run: |

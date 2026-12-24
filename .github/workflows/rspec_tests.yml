@@ -8,7 +8,7 @@ on:
 
 jobs:
   test_mysql:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     env:
       ALLOWED_EMAIL_DOMAIN: '@example.com'

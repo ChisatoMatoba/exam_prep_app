@@ -56,12 +56,14 @@ RSpec.describe Question, type: :model do
     end
 
     it '問題が重複していて上書きしない場合、既存の問題と選択肢が変更されないこと' do
-      question = create(:question, question_category: question_category, number: 1, content: '元の問題文')
-      choices = create_list(:choice, 4, question: question)
+      question = create(:question, question_category: question_category, number: 1)
+      create_list(:choice, 4, question: question)
+      original_question = question.reload.attributes
+      original_choices = question.choices.map(&:attributes)
 
       expect { Question.import(file, question_category, false) }.to change(Question, :count).by(2)
-      expect(question.reload.content).to eq('元の問題文')
-      expect(question.choices).to match_array(choices)
+      expect(question.reload.attributes).to eq(original_question)
+      expect(question.choices.map(&:attributes)).to match_array(original_choices)
     end
 
     it '問題番号が足りないcsvの場合、エラーになること' do

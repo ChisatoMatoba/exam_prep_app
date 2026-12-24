@@ -55,6 +55,15 @@ RSpec.describe Question, type: :model do
         .by(8)
     end
 
+    it '問題が重複していて上書きしない場合、既存の問題と選択肢が変更されないこと' do
+      question = create(:question, question_category: question_category, number: 1, content: '元の問題文')
+      choices = create_list(:choice, 4, question: question)
+
+      expect { Question.import(file, question_category, false) }.to change(Question, :count).by(2)
+      expect(question.reload.content).to eq('元の問題文')
+      expect(question.choices).to match_array(choices)
+    end
+
     it '問題番号が足りないcsvの場合、エラーになること' do
       missing_number_file = fixture_file_upload('spec/fixtures/files/missing_number_file.csv', 'text/csv')
       expect { Question.import(missing_number_file, question_category, false) }

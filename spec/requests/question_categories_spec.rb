@@ -43,6 +43,15 @@ RSpec.describe 'QuestionCategories', type: :request do
         expect(response).to redirect_to(category_question_category_path(category, QuestionCategory.last))
         expect(flash[:notice]).to eq('問題集が正常に作成されました。')
       end
+
+      it '問題集名が空のとき、作成されず問題集作成ページが表示されること' do
+        sign_in owner_user
+        expect do
+          post category_question_categories_path(category), params: { question_category: { name: '' } }
+        end.not_to change(QuestionCategory, :count)
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.body).to include('問題集作成')
+      end
     end
 
     context 'ユーザーが管理者の場合' do

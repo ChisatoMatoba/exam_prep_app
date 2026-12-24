@@ -19,14 +19,14 @@ default: &default
 
 development:
   <<: *default
-  database: study_for_ruby_test_development
+  database: exam_prep_app_development
 
 # Warning: The database defined as "test" will be erased and
 # re-generated from your development database when you run "rake".
 # Do not set this db to the same as development or production.
 test:
   <<: *default
-  database: study_for_ruby_test_test
+  database: exam_prep_app_test
 
 # As with config/credentials.yml, you never want to store sensitive information,
 # like your database password, in your source code. If your source code is
@@ -50,6 +50,6 @@ test:
 #
 production:
   <<: *default
-  database: study_for_ruby_test_production
-  username: study_for_ruby_test
-  password: <%= ENV["STUDY_FOR_RUBY_TEST_DATABASE_PASSWORD"] %>
+  database: exam_prep_app_production
+  username: exam_prep_app
+  password: <%= ENV["EXAM_PREP_APP_DATABASE_PASSWORD"] %>

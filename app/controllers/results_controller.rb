@@ -10,7 +10,9 @@ class ResultsController < ApplicationController
 
   def index
     @session_ts = params[:session_ts].to_i
-    @quiz_results = QuizResult.where(session_ts: @session_ts)
+    @quiz_results = target_user.quiz_results.where(session_ts: @session_ts)
+    return redirect_to user_path(target_user), alert: '成績が見つかりませんでした。' if @quiz_results.empty?
+
     @question_category = QuestionCategory.includes(:category, :questions).find(@quiz_results.first.question_category_id)
     @questions = @question_category.questions
 
@@ -26,14 +28,12 @@ class ResultsController < ApplicationController
     @choices = @question.choices
   end
 
+  # params[:id] はセッションタイムスタンプ
   def destroy
-    @quiz_result = QuizResult.where(session_ts: params[:session_ts])
-    require_self_or_owner(@quiz_result.user_id)
-
-    if @quiz_result.destroy_all
-      redirect_to user_path(current_user), notice: 'クイズ結果が正常に削除されました。'
+    if target_user.quiz_results.where(session_ts: params[:id]).destroy_all.any?
+      redirect_to user_path(target_user), notice: 'クイズ結果が正常に削除されました。'
     else
-      redirect_to user_path(current_user), alert: '削除するデータが見つかりませんでした。'
+      redirect_to user_path(target_user), alert: '削除するデータが見つかりませんでした。'
     end
   end
 
@@ -56,11 +56,9 @@ class ResultsController < ApplicationController
     quiz_results
   end
 
-  def require_self_or_owner(user_id)
-    # Ownerはすべてのユーザーの情報にアクセス可能
-    return if current_user.owner?
-
-    # Owner以外は、自分の情報にしかアクセスできない
-    redirect_to root_path unless current_user.id == user_id.to_i
+  # 成績を表示・削除する対象のユーザー
+  # 他のユーザーを指定できるのはOwnerのみで、Owner以外は常に自分が対象になる
+  def target_user
+    @target_user ||= current_user.owner? && params[:user_id].present? ? User.find(params[:user_id]) : current_user
   end
 end

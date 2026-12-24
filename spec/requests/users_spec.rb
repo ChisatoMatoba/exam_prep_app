@@ -132,6 +132,14 @@ RSpec.describe 'Users', type: :request do
       end
     end
 
+    context 'ユーザーが管理者の場合' do
+      it '自分の役割は変更できないこと' do
+        sign_in admin_user
+        patch user_path(admin_user), params: { user: { role: 'owner' } }
+        expect(admin_user.reload).to be_admin
+      end
+    end
+
     context 'ユーザーが一般の場合' do
       before { sign_in general_user }
 
@@ -140,6 +148,11 @@ RSpec.describe 'Users', type: :request do
         expect(response).to redirect_to(user_path(general_user))
         expect(flash[:notice]).to eq('ユーザー情報を更新しました。')
         expect(general_user.reload.name).to eq('新しい名前')
+      end
+
+      it '役割を送信しても無視され、ほかの項目だけが更新されること' do
+        patch user_path(general_user), params: { user: { name: '新しい名前', role: 'owner' } }
+        expect(general_user.reload).to have_attributes(name: '新しい名前', role: 'general')
       end
 
       it '入力内容に誤りがあるとき、更新されず編集ページが表示されること' do

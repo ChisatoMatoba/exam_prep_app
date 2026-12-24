@@ -32,10 +32,9 @@ RSpec.describe 'Authentications', type: :request do
       end
 
       it 'エラーが1件だけのときも、エラーメッセージが表示されること' do
-        pending 'devise.ja.yml の errors.messages.not_saved に one がなく、エラーが1件だと例外になる'
-
         post user_registration_path, params: { user: user_params.merge(name: '') }
-        expect(response.body).to include('名前 が入力されていません')
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.body).to include('1 件のエラーが発生したため', '名前 が入力されていません')
       end
     end
   end

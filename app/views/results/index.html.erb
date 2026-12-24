@@ -32,7 +32,7 @@
               <% end %>
             </td>
             <td>
-              <%= link_to '問題と解説を見る', result_path(result.question, session_ts: result.session_ts), class: "btn btn-success" %>
+              <%= link_to '問題と解説を見る', result_path(result.question, session_ts: result.session_ts, user_id: result.user_id), class: "btn btn-success" %>
             </td>
           </tr>
         <% end %>

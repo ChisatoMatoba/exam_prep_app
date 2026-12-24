@@ -51,6 +51,8 @@ class UsersController < ApplicationController
   end
 
   def user_params
-    params.require(:user).permit(:name, :email, :role)
+    permitted = %i[name email]
+    permitted << :role if current_user.owner? # 役割を変更できるのはオーナーのみ
+    params.require(:user).permit(permitted)
   end
 end

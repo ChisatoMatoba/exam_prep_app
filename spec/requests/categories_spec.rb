@@ -74,6 +74,14 @@ RSpec.describe 'Categories', type: :request do
         expect(flash[:notice]).to eq('カテゴリが正常に作成されました。')
         expect(Category.last.name).to eq('Ruby Silver')
       end
+
+      it 'カテゴリ名が空のとき、作成されずカテゴリ作成ページが表示されること' do
+        sign_in owner_user
+        expect do
+          post categories_path, params: { category: { name: '' } }
+        end.not_to change(Category, :count)
+        expect(response.body).to include('カテゴリ作成')
+      end
     end
 
     context 'ユーザーが管理者の場合' do

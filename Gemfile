@@ -1,10 +1,11 @@
 source 'https://rubygems.org'
 
-ruby '3.3.0'
+ruby file: '.ruby-version'
 
 gem 'activerecord-session_store' # session_storeをActiveRecordに変更
 gem 'bootsnap', require: false
 gem 'bootstrap', '~> 5.3.2'
+gem 'csv' # Ruby 3.4 から標準添付ではなくなったため
 gem 'devise'
 gem 'devise-i18n'
 gem 'importmap-rails'

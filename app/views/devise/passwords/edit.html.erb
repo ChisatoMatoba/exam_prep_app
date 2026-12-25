@@ -1,0 +1,24 @@
+<div class="container">
+  <div class="content">
+    <h2 class="mb-3">パスワード再設定</h2>
+
+    <%= form_with model: resource, as: resource_name, url: user_password_path, method: :put do |f| %>
+      <%= render "devise/shared/error_messages", resource: resource %>
+      <%= f.hidden_field :reset_password_token %>
+
+      <div class="mb-3">
+        <%= f.label :password, "新しいパスワード（#{@minimum_password_length}文字以上）", class: "form-label" %><br />
+        <%= f.password_field :password, autofocus: true, autocomplete: "new-password", class: "form-control" %>
+      </div>
+
+      <div class="mb-3">
+        <%= f.label :password_confirmation, "新しいパスワード（確認用）", class: "form-label" %><br />
+        <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "form-control" %>
+      </div>
+
+      <div class="mb-3">
+        <%= f.submit "再設定する", class: "btn btn-primary" %>
+      </div>
+    <% end %>
+  </div>
+</div>

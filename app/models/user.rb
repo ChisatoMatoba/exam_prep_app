@@ -16,11 +16,22 @@ class User < ApplicationRecord
 
   enum :role, { general: 0, admin: 1, owner: 2 }
 
+  # パスワードを忘れて何度も間違えた人が、再設定後すぐにログインできるようにする
+  before_update :clear_login_lock, if: :will_save_change_to_encrypted_password?
+
   def admin_or_owner?
     admin? || owner?
   end
 
+  # 再設定用リンクに使うトークンを発行する（DBにはハッシュ化した値だけが保存される）
+  def issue_reset_password_token = set_reset_password_token
+
   private
+
+  def clear_login_lock
+    self.locked_at = nil
+    self.failed_attempts = 0
+  end
 
   def validate_email_domain
     return if email.blank?

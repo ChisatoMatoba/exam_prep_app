@@ -21,7 +21,7 @@ ja:
         remember_created_at: ログイン記憶時刻
         remember_me: ログインを記憶する
         reset_password_sent_at: パスワードリセット送信時刻
-        reset_password_token: パスワードリセット用トークン
+        reset_password_token: 再設定用リンク
         sign_in_count: ログイン回数
         unconfirmed_email: 未確認Eメール
         unlock_token: ロック解除用トークン
@@ -52,6 +52,9 @@ ja:
               too_long: "は%{count}文字以下に設定して下さい"
               invalid: "は有効でありません"
               confirmation: "が内容とあっていません"
+            reset_password_token:
+              invalid: "は使えません（使用済みか、新しいリンクが発行されています）。ownerに再発行を依頼して下さい"
+              expired: "の有効期限が切れています。ownerに再発行を依頼して下さい"
             encrypted_password:
               taken: "は既に使用されています"
               blank: "が入力されていません"

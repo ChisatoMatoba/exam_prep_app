@@ -1,5 +1,10 @@
 Rails.application.routes.draw do
-  devise_for :users
+  # メール送信を使わないため、メールで再設定用リンクを送る画面（new, create）は公開しない
+  devise_for :users, skip: :passwords
+  devise_scope :user do
+    resource :password, only: %i[edit update], path: 'users/password', controller: 'devise/passwords', as: :user_password
+  end
+
   root to: 'home#index'
 
   resources :categories, only: [:index, :new, :create, :destroy] do
@@ -28,6 +33,8 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :users, only: [:index, :show, :edit, :update, :destroy]
+  resources :users, only: [:index, :show, :edit, :update, :destroy] do
+    resource :password_reset_link, only: :create # パスワード再設定用リンクの発行
+  end
   get '/csv_upload_guidelines', to: 'home#csv_upload_guidelines'
 end

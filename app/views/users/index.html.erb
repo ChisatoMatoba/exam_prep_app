@@ -20,6 +20,9 @@
             <td class="<%= role_color(user.role) %>"><%= user.role %></td>
             <td class="d-flex justify-content-evenly">
               <%= link_to "編集", edit_user_path(user.id), class: "btn btn-outline-primary" %>
+              <% unless user == current_user %>
+                <%= button_to "パスワード再設定", user_password_reset_link_path(user), form: { data: { turbo: false } }, class: "btn btn-outline-secondary" %>
+              <% end %>
               <%= link_to '削除', user_path(user.id), data: { turbo_method: :delete, turbo_confirm: "ユーザーと今までの成績も削除されます。よろしいですか？"}, class: "btn btn-outline-danger" %>
             </td>
           </tr>

@@ -1,6 +1,6 @@
 Rails.application.routes.draw do
   # メール送信を使わないため、メールで再設定用リンクを送る画面（new, create）は公開しない
-  devise_for :users, skip: :passwords
+  devise_for :users, skip: :passwords, controllers: { registrations: 'registrations' }
   devise_scope :user do
     resource :password, only: %i[edit update], path: 'users/password', controller: 'devise/passwords', as: :user_password
   end

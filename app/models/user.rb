@@ -13,8 +13,12 @@ class User < ApplicationRecord
   validates :role,                presence: true
 
   validate :validate_email_domain
+  validate :keep_at_least_one_owner, on: :update, if: :will_save_change_to_role?
 
   enum :role, { general: 0, admin: 1, owner: 2 }
+
+  # 成績やメモが先に削除されないよう、関連データの削除より前に確認する
+  before_destroy :prevent_destroying_last_owner, prepend: true
 
   # パスワードを忘れて何度も間違えた人が、再設定後すぐにログインできるようにする
   before_update :clear_login_lock, if: :will_save_change_to_encrypted_password?
@@ -32,6 +36,20 @@ class User < ApplicationRecord
     self.locked_at = nil
     self.failed_attempts = 0
   end
+
+  # ownerが0人になると、画面からは誰もownerに戻せなくなる
+  def keep_at_least_one_owner
+    errors.add(:base, 'オーナーは1人以上必要です') if last_owner?
+  end
+
+  def prevent_destroying_last_owner
+    return unless last_owner?
+
+    keep_at_least_one_owner
+    throw :abort
+  end
+
+  def last_owner? = role_in_database == 'owner' && User.owner.excluding(self).none?
 
   def validate_email_domain
     return if email.blank?

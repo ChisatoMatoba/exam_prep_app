@@ -61,4 +61,48 @@ RSpec.describe User, type: :model do
       expect(user.errors.full_messages).to include('パスワード は12文字以上に設定して下さい')
     end
   end
+
+  describe 'オーナーが1人以上いること' do
+    let!(:owner) { create(:user, :owner) }
+
+    context 'オーナーが1人だけの場合' do
+      it '役割を変更できないこと' do
+        expect(owner.update(role: :general)).to eq(false)
+        expect(owner.errors.full_messages).to eq(['オーナーは1人以上必要です'])
+        expect(owner.reload).to be_owner
+      end
+
+      it '削除できず、成績とメモも残ること' do
+        create(:quiz_result, user: owner)
+        create(:memo, user: owner)
+
+        expect(owner.destroy).to eq(false)
+        expect(owner.errors.full_messages).to eq(['オーナーは1人以上必要です'])
+        expect(User.exists?(owner.id)).to eq(true)
+        expect([owner.quiz_results.count, owner.memos.count]).to eq([1, 1])
+      end
+
+      it '役割以外は変更できること' do
+        expect(owner.update(name: '新しい名前')).to eq(true)
+      end
+    end
+
+    context 'ほかにもオーナーがいる場合' do
+      before { create(:user, :owner) }
+
+      it '役割を変更できること' do
+        expect(owner.update(role: :general)).to eq(true)
+      end
+
+      it '削除できること' do
+        expect { owner.destroy }.to change(User, :count).by(-1)
+      end
+    end
+
+    it 'オーナー以外は、役割の変更も削除もできること' do
+      user = create(:user)
+      expect(user.update(role: :admin)).to eq(true)
+      expect { user.destroy }.to change(User, :count).by(-1)
+    end
+  end
 end

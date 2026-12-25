@@ -14,10 +14,14 @@
 
         <div class="mb-3">
           <%= f.label :role, "役割", class: "form-label" %><br>
-          <% if current_user.owner? %>
+          <% if current_user.owner? && @user != current_user %>
             <%= f.select :role, User.roles.keys.map { |role| [role.humanize, role] }, class: "form-select" %>
           <% else %>
-            　※役割を変更したい場合は、管理者に連絡してください。<br>
+            <% if current_user.owner? %>
+              　※自分の役割は変更できません。変更したい場合は、ほかのオーナーに連絡してください。<br>
+            <% else %>
+              　※役割を変更したい場合は、管理者に連絡してください。<br>
+            <% end %>
             <%= f.text_field :role, value: @user.role.humanize, class: "form-control", readonly: true, disabled: true %>
           <% end %>
         </div>

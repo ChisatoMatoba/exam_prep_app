@@ -16,7 +16,7 @@
       </div>
 
       <div class="mb-3">
-        <%= f.label :password, class: "form-label" %><br />
+        <%= f.label :password, class: "form-label" %>（<%= @minimum_password_length %>文字以上）<br />
         <%= f.password_field :password, autocomplete: "new-password", class: "form-control" %>
       </div>
 

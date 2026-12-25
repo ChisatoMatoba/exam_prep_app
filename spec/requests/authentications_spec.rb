@@ -40,11 +40,11 @@ RSpec.describe 'Authentications', type: :request do
   end
 
   describe 'POST /users/sign_in' do
-    let(:user) { create(:user, password: 'password123', password_confirmation: 'password123') }
+    let(:user) { create(:user, password: 'password1234', password_confirmation: 'password1234') }
 
     context 'パスワードが正しい場合' do
       it 'ログインできること' do
-        post user_session_path, params: { user: { email: user.email, password: 'password123' } }
+        post user_session_path, params: { user: { email: user.email, password: 'password1234' } }
         expect(response).to redirect_to(root_path)
 
         get categories_path
@@ -58,6 +58,28 @@ RSpec.describe 'Authentications', type: :request do
 
         get categories_path
         expect(response).to redirect_to(new_user_session_path)
+      end
+    end
+
+    context 'パスワードを10回続けて間違えた場合' do
+      before do
+        10.times { post user_session_path, params: { user: { email: user.email, password: 'wrong_password' } } }
+      end
+
+      it '正しいパスワードでもログインできないこと' do
+        post user_session_path, params: { user: { email: user.email, password: 'password1234' } }
+
+        get categories_path
+        expect(response).to redirect_to(new_user_session_path)
+      end
+
+      it '15分経つと、正しいパスワードでログインできること' do
+        travel 16.minutes do
+          post user_session_path, params: { user: { email: user.email, password: 'password1234' } }
+
+          get categories_path
+          expect(response).to have_http_status(:success)
+        end
       end
     end
   end

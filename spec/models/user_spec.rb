@@ -45,5 +45,20 @@ RSpec.describe User, type: :model do
       expect(user.valid?).to eq(false)
       expect(user.errors.full_messages).to include('Eメール は会社メールである必要があります')
     end
+
+    it 'ALLOWED_EMAIL_DOMAINが未設定または空なら、どのemailでも無効であること' do
+      [nil, ''].each do |domain|
+        ENV['ALLOWED_EMAIL_DOMAIN'] = domain
+        user = build(:user, email: 'abc@example.com')
+        expect(user.valid?).to eq(false)
+        expect(user.errors.full_messages).to include('Eメール は会社メールである必要があります')
+      end
+    end
+
+    it 'passwordが12文字未満なら無効であること' do
+      user = build(:user, password: 'a' * 11, password_confirmation: 'a' * 11)
+      expect(user.valid?).to eq(false)
+      expect(user.errors.full_messages).to include('パスワード は12文字以上に設定して下さい')
+    end
   end
 end

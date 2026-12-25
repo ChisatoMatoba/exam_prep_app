@@ -2,7 +2,7 @@ require 'csv'
 
 class Question < ApplicationRecord
   belongs_to :question_category
-  has_many :choices, dependent: :destroy
+  has_many :choices, -> { order(:id) }, dependent: :destroy, inverse_of: :question
   has_many :quiz_results, dependent: :destroy
   has_many :memos, dependent: :destroy
 

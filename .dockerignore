@@ -1,0 +1,17 @@
+# 秘密の値や問題データをイメージに入れない
+.env*
+*.key
+_csv/
+*.csv
+
+.git/
+.github/
+.idea/
+.ruby-lsp/
+.bundle/
+vendor/bundle/
+spec/
+log/*
+tmp/*
+storage/*
+public/assets/

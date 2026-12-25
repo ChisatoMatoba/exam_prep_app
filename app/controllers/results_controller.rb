@@ -10,7 +10,7 @@ class ResultsController < ApplicationController
 
   def index
     @session_ts = params[:session_ts].to_i
-    @quiz_results = target_user.quiz_results.where(session_ts: @session_ts)
+    @quiz_results = target_user.quiz_results.where(session_ts: @session_ts).order(:id)
     return redirect_to user_path(target_user), alert: '成績が見つかりませんでした。' if @quiz_results.empty?
 
     @question_category = QuestionCategory.includes(:category, :questions).find(@quiz_results.first.question_category_id)

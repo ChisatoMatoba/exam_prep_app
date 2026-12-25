@@ -25,9 +25,11 @@ RSpec.describe QuestionCategory, type: :model do
       expect(question_ids).to match_array([question1.id, question2.id, question3.id])
     end
 
-    it '問題のIDを並び替えないこと' do
-      question_ids = question_category.prepare_quiz(false)
-      expect(question_ids).to match_array([question1.id, question2.id, question3.id])
+    it '並び替えないときは、登録した順番に関係なく問題番号順になること' do
+      question1.update!(number: 30)
+      question2.update!(number: 10)
+      question3.update!(number: 20)
+      expect(question_category.prepare_quiz(false)).to eq([question2.id, question3.id, question1.id])
     end
   end
 end

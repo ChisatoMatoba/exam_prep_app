@@ -19,6 +19,7 @@ RSpec.describe 'Results', type: :request do
       get results_path(session_ts: session_ts)
       expect(response).to have_http_status(:success)
       expect(response.body).to include('基礎力確認問題', '問題数: 3', '正答率: 66.67 %', '2025-06-01 12:00:00')
+      expect(Capybara.string(response.body)).to have_link('←問題一覧に戻る', href: categories_path)
     end
 
     context '他のユーザーの成績の場合' do

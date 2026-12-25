@@ -1,0 +1,104 @@
+<div class="container">
+  <div class="content">
+    <%= link_to "←戻る", request.referer.presence || categories_path, class: "btn btn-outline-warning mb-5" %>
+
+    <h1>CSVアップロードガイドライン</h1>
+    <p>問題は、CSVファイルでまとめて登録・修正します。</p>
+  </div>
+
+  <div class="content">
+    <h2>CSVの例</h2>
+    <p>次の例は2問分です。そのままコピーして、書きかえて使えます。</p>
+    <pre class="code-block"><code id="sample_csv">number,question_content,explanation,choices
+1,偶数を**すべて**選んでください。,2で割り切れる数が偶数です。,"1~false,,2~true,,3~false,,4~true"
+2,"次のコードを実行すると、何が表示されますか。
+```ruby
+puts ""hello"".upcase
+```","`upcase`は、文字列を大文字に変えるメソッドです。
+[公式ドキュメント](https://docs.ruby-lang.org/ja/)","`HELLO`~true,,`hello`~false,,エラーになる~false"
+</code></pre>
+  </div>
+
+  <div class="content">
+    <h2>列の内容</h2>
+    <p>4つの列は、すべて入力が必要です。</p>
+    <div class="table-responsive">
+      <table class="table table-bordered align-middle">
+        <thead>
+          <tr>
+            <th class="text-nowrap">列名（1行目に書く）</th>
+            <th class="text-nowrap">内容</th>
+            <th>書き方</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>number</td>
+            <td class="text-nowrap">問題番号</td>
+            <td>半角の整数。同じ問題集の中で重複しないようにします。</td>
+          </tr>
+          <tr>
+            <td>question_content</td>
+            <td class="text-nowrap">問題文</td>
+            <td>Markdownと改行が使えます。</td>
+          </tr>
+          <tr>
+            <td>explanation</td>
+            <td class="text-nowrap">解説</td>
+            <td>Markdownと改行が使えます。</td>
+          </tr>
+          <tr>
+            <td>choices</td>
+            <td class="text-nowrap">選択肢</td>
+            <td>
+              正解は<code class="inline-code">選択肢~true</code>、不正解は<code class="inline-code">選択肢~false</code>と書き、<code class="inline-code">,,</code>でつなぎます。正解は複数あってもかまいません。Markdownが使えます。<br>
+              選択肢の文の中では、<code class="inline-code">~</code>と<code class="inline-code">,,</code>は使えません。
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="content">
+    <h2>ファイルを作るときの注意</h2>
+    <ul style="list-style: disc;">
+      <li>文字コードはUTF-8、拡張子は「.csv」にしてください。Excelでは「CSV UTF-8（コンマ区切り）」を選んで保存します。</li>
+      <li>問題と問題の間に空行を入れないでください。<strong>空行より後の問題は、エラーも出ずに無視されます。</strong></li>
+      <li>テキストエディタで作るときは、<code class="inline-code">,</code>や改行、<code class="inline-code">"</code>を含む内容の全体を<code class="inline-code">"</code>で囲み、内容の中の<code class="inline-code">"</code>は<code class="inline-code">""</code>と書いてください。choicesは<code class="inline-code">,,</code>を含むため、必ず囲みます。Excelなどの表計算ソフトでは、保存するときに自動で付きます。</li>
+    </ul>
+  </div>
+
+  <div class="content">
+    <h2>アップロードと修正</h2>
+    <p>問題集の詳細ページで、CSVファイルを選んでアップロードします（owner・adminのみ）。</p>
+    <div class="table-responsive">
+      <table class="table table-bordered align-middle">
+        <thead>
+          <tr>
+            <th class="text-nowrap">やりたいこと</th>
+            <th>方法</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>問題を追加する</td>
+            <td>新しい問題番号でアップロードします。上書きにチェックしなければ、同じ番号の問題は変わりません。</td>
+          </tr>
+          <tr>
+            <td>問題を修正する</td>
+            <td>CSVを直し、上書きにチェックしてアップロードします。同じ番号の問題文・解説・選択肢が置きかわり、メモと成績は残ります。CSVにない番号の問題は変わりません。</td>
+          </tr>
+          <tr>
+            <td>エラーが出たあとにやり直す</td>
+            <td>エラーになった行より前の問題は、すでに登録されています。CSVを直し、上書きにチェックしてアップロードし直してください。</td>
+          </tr>
+          <tr>
+            <td>間違ったファイルを取り消す</td>
+            <td>問題集の詳細ページの「問題を全て削除」で空にしてから、アップロードし直します（ownerのみ）。全員の成績とメモも削除されます。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

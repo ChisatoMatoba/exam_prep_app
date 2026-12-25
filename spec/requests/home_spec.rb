@@ -29,5 +29,20 @@ RSpec.describe 'Home', type: :request do
       expect(response).to have_http_status(:success)
       expect(response.body).to include('CSVアップロードガイドライン')
     end
+
+    it '掲載しているCSVの例が、そのまま登録できること' do
+      get csv_upload_guidelines_path
+      question_category = create(:question_category)
+      Tempfile.create(['sample', '.csv']) do |file|
+        file.write(Capybara.string(response.body).find('#sample_csv').text)
+        file.flush
+        Question.import(file, question_category, false)
+      end
+
+      questions = question_category.questions.order(:number)
+      expect(questions.map(&:number)).to eq([1, 2])
+      expect(questions.first.choices.where(is_correct: true).pluck(:content)).to contain_exactly('2', '4')
+      expect(questions.second.content).to include('puts "hello".upcase')
+    end
   end
 end

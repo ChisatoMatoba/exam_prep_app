@@ -32,6 +32,7 @@ end
 RSpec.configure do |config|
   # create(:user)でFactoryBot.create(:user)を実行できるようにする
   config.include FactoryBot::Syntax::Methods
+  config.include ActiveSupport::Testing::TimeHelpers
 
   # Remove this line if you're not using ActiveRecord or ActiveRecord fixtures
   config.fixture_paths = [

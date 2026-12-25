@@ -22,9 +22,13 @@ cp .env.example .env
 -- | --
 DATABASE_PASSWORD | MySQLのrootユーザーのパスワード
 OWNER_EMAIL | 最初に作成されるownerのメールアドレス（ALLOWED_EMAIL_DOMAINと同じドメインにする）
-OWNER_PASSWORD | ownerのパスワード（6文字以上）
+OWNER_PASSWORD | ownerのパスワード（12文字以上）
 OWNER_NAME | ownerの名前
-ALLOWED_EMAIL_DOMAIN | 登録を許可するメールアドレスのドメイン（例: `@example.com`）
+ALLOWED_EMAIL_DOMAIN | 登録を許可するメールアドレスのドメイン（例: `@example.com`）。未設定だと誰も登録できません
+BASIC_AUTH_USER | アプリを開くときに入力する、全員共通のID（Basic認証）
+BASIC_AUTH_PASSWORD | 同じく全員共通のパスワード。推測されないよう、長いランダムな文字列にする
+
+`BASIC_AUTH_USER` と `BASIC_AUTH_PASSWORD` は、本番環境では必須です（未設定だと誰もアクセスできません）。開発環境では、空のままにすると共通ID・パスワードの入力を省略できます。
 
 MySQLには、rootユーザーで `/tmp/mysql.sock` に接続します。環境が異なる場合は[config/database.yml](config/database.yml)を変更して下さい。
 

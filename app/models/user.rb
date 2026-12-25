@@ -1,8 +1,8 @@
 class User < ApplicationRecord
   # Include default devise modules. Others available are:
-  # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
+  # :confirmable, :timeoutable, :trackable and :omniauthable
   devise :database_authenticatable, :registerable,
-         :recoverable, :rememberable, :validatable
+         :recoverable, :rememberable, :validatable, :lockable
 
   has_many :quiz_results, dependent: :destroy
   has_many :memos, dependent: :destroy
@@ -26,7 +26,8 @@ class User < ApplicationRecord
     return if email.blank?
 
     allowed_domain = ENV['ALLOWED_EMAIL_DOMAIN']
-    return if email.end_with?(allowed_domain)
+    # 設定を忘れたときに誰でも登録できる状態にならないよう、未設定なら無効とする
+    return if allowed_domain.present? && email.end_with?(allowed_domain)
 
     errors.add(:email, 'は会社メールである必要があります')
   end

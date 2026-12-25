@@ -29,10 +29,7 @@ class Question < ApplicationRecord
 
   class << self
     def import(file, question_category, overwrite)
-      CSV.foreach(file.path, headers: true) do |row|
-        # 空行の場合はそれ以降を無視して正常終了
-        break if row.fields.all? { |f| f.nil? || f.to_s.strip.empty? }
-
+      each_csv_row(file.path) do |row|
         question = question_category.questions.find_by(number: row['number'])
         if question
           overwrite_question_choices(question, row) if overwrite
@@ -40,6 +37,30 @@ class Question < ApplicationRecord
           create_question_choices(row, question_category)
         end
       end
+    end
+
+    # 空行より後は読まない（備考などを自由に書けるようにするため）
+    def each_csv_row(path)
+      CSV.foreach(path, headers: true) do |row|
+        break if row.fields.all? { |f| f.nil? || f.to_s.strip.empty? }
+
+        yield row
+      end
+    end
+
+    # 「選択肢~true」の形の文字列を、選択肢と正誤に分ける
+    def parse_choice(text)
+      content, is_correct = text.split('~')
+      content = content&.strip.presence # 空文字は nil にする
+      is_correct = is_correct&.strip.presence
+
+      # `content` が nil の場合はエラー
+      raise '選択肢の保存に失敗しました: 選択肢 が入力されていません' if content.nil?
+
+      # `is_correct` が `true` または `false` 以外の場合はエラー
+      raise '選択肢の保存に失敗しました: 選択肢が正解かどうか の値が不正です' unless %w[true false].include?(is_correct)
+
+      { content: content, is_correct: is_correct == 'true' }
     end
 
     private
@@ -66,23 +87,11 @@ class Question < ApplicationRecord
     end
 
     def choices_create(question, choices)
-      choices.split(',,').each do |choice|
-        content, is_correct = choice.split('~')
-        content = content&.strip.presence # 空文字は nil にする
-        is_correct = is_correct&.strip.presence
+      choices.split(',,').each do |text|
+        attributes = parse_choice(text)
+        choice = question.choices.new(attributes)
 
-        # `content` が nil の場合はエラー
-        raise '選択肢の保存に失敗しました: 選択肢 が入力されていません' if content.nil?
-
-        # `is_correct` が `true` または `false` 以外の場合はエラー
-        raise '選択肢の保存に失敗しました: 選択肢が正解かどうか の値が不正です' unless %w[true false].include?(is_correct)
-
-        choice = question.choices.new(
-          content: content.strip,
-          is_correct: is_correct
-        )
-
-        raise "選択肢の保存に失敗しました: #{choice_record.errors.full_messages.join(', ')} (選択肢の内容: '#{content.strip}')" unless choice.save
+        raise "選択肢の保存に失敗しました: #{choice.errors.full_messages.join(', ')} (選択肢の内容: '#{choice.content}')" unless choice.save
       end
     end
   end

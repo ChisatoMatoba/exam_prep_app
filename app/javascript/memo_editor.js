@@ -18,7 +18,7 @@ function createMemoEditForm(content, memoId, questionCategoryId, questionId) {
   const editForm = document.createElement('div');
   editForm.className = 'memo-edit-form mt-2';
   editForm.innerHTML = `
-    <textarea class="form-control memo-edit-textarea mb-2" rows="4">${content.trim()}</textarea>
+    <textarea class="form-control memo-edit-textarea mb-2" rows="4"></textarea>
     <div class="btn-group">
       <button type="button" class="btn btn-sm btn-primary save-memo-btn"
               data-memo-id="${memoId || ''}"
@@ -27,6 +27,8 @@ function createMemoEditForm(content, memoId, questionCategoryId, questionId) {
       <button type="button" class="btn btn-sm btn-secondary cancel-memo-btn">キャンセル</button>
     </div>
   `;
+  // メモに書かれたHTMLが動かないよう、文字列として入れる
+  editForm.querySelector('.memo-edit-textarea').value = content.trim();
   return editForm;
 }
 

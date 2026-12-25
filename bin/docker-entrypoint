@@ -1,8 +1,10 @@
 #!/bin/bash -e
 
-# If running the rails server then create or migrate existing database
+# サーバーを起動するときは、先にDBの作成・更新と、ownerの作成を行う
+# db:prepare は初回しか db:seed を実行しない。初回に OWNER_* の設定ミスで失敗しても、
+# 直して起動し直せばownerが作られるように、db:seed も毎回実行する（ownerがいれば何もしない）
 if [ "${1}" == "./bin/rails" ] && [ "${2}" == "server" ]; then
-  ./bin/rails db:prepare
+  ./bin/rails db:prepare db:seed
 fi
 
 exec "${@}"

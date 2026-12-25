@@ -66,6 +66,23 @@ bin/rails db:prepare
 bin/rails server
 ```
 
+### 本番環境
+[Dockerfile](Dockerfile)から作ったイメージで動かします。DBはMySQL互換で、暗号化通信（TLS）ができるものが必要です。起動時に、DBの作成・更新とownerユーザーの作成も行われます。
+
+次の環境変数を、サーバー側で設定します。URLやパスワードは、このリポジトリには書かないで下さい。
+
+変数名 | 内容
+-- | --
+SECRET_KEY_BASE | ログイン情報などの保護に使う鍵。`bin/rails secret` で作成する
+DATABASE_HOST / DATABASE_PORT | DBの接続先（ポートは省略すると4000）
+DATABASE_USERNAME / DATABASE_PASSWORD | DBのユーザー名とパスワード
+DATABASE_NAME | DBの名前（省略すると `exam_prep_app_production`）
+OWNER_EMAIL / OWNER_PASSWORD / OWNER_NAME | 上の表と同じ
+ALLOWED_EMAIL_DOMAIN | 上の表と同じ
+BASIC_AUTH_USER / BASIC_AUTH_PASSWORD | 上の表と同じ。未設定だと誰もアクセスできません
+
+ヘルスチェックにはHTTPのパスを指定せず、ポートに接続できるかどうかで判定して下さい。HTTPのアクセスは、共通ID・パスワードがないとすべて拒否されます。
+
 ## 使い方
 ### 1. ユーザー登録
 成績管理のために必要です。

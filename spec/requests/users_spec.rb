@@ -82,6 +82,19 @@ RSpec.describe 'Users', type: :request do
         expect(response.body).to include('他のユーザーさんのマイページ')
       end
 
+      it 'オーナーでも、他のユーザーのメモは見るだけで、編集・削除のボタンは表示されないこと' do
+        create(:memo, user: other_user, content: '他人のメモ')
+        create(:memo, user: owner_user, content: '自分のメモ')
+        sign_in owner_user
+
+        get user_path(other_user)
+        expect(response.body).to include('他人のメモ')
+        expect(Capybara.string(response.body)).to have_no_css('.memo-actions')
+
+        get user_path(owner_user)
+        expect(Capybara.string(response.body)).to have_css('.memo-actions .edit-memo-btn').and have_link('メモ削除')
+      end
+
       it '管理者はルートパスにリダイレクトされること' do
         sign_in admin_user
         get user_path(other_user)

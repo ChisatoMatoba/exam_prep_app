@@ -1,4 +1,4 @@
-import { setupMemoEditor } from './memo_editor'; // memo_editor.js を読み込む
+import { setupMemoEditor } from 'memo_editor'; // 相対パス（./）にすると、本番環境で読み込めず画面が動かなくなる
 
 document.addEventListener('turbo:load', function () {
   const choices = document.querySelectorAll('.choice');

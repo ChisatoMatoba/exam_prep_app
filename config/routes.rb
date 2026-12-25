@@ -8,10 +8,11 @@ Rails.application.routes.draw do
   root to: 'home#index'
 
   resources :categories, only: [:index, :new, :create, :destroy] do
-    resources :question_categories, except: :index
+    resources :question_categories, except: %i[index edit]
   end
 
   resources :question_categories, only: [] do
+    delete :questions, to: 'questions#destroy_all' # 問題の全削除
 
     resources :questions, only: :show do
       resources :check_answers, only: :create # 回答チェック

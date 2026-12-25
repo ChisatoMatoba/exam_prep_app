@@ -4,6 +4,8 @@ class QuizController < ApplicationController
   # 問題番号順かランダムでクイズを作成する
   def create
     @question_category = QuestionCategory.find(params[:question_category_id])
+    return redirect_to categories_path, alert: 'この問題集にはまだ問題がありません。' if @question_category.questions.empty?
+
     # セッションのリセット
     reset_session_for_quiz
     # 問題番号順か、ランダムに並び替える

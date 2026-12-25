@@ -1,6 +1,6 @@
 class QuestionCategoriesController < ApplicationController
   before_action :authenticate_user!
-  before_action :require_admin_or_owner, only: %i[new create]
+  before_action :require_admin_or_owner, only: %i[new create update]
 
   def new
     @category = Category.find(params[:category_id])
@@ -21,6 +21,16 @@ class QuestionCategoriesController < ApplicationController
     @question_category = QuestionCategory.find(params[:id])
     @category = @question_category.category
     @questions = @question_category.questions.includes(:choices)
+  end
+
+  def update
+    @question_category = QuestionCategory.find(params[:id])
+    @category = @question_category.category
+    if @question_category.update(question_category_params)
+      redirect_to category_question_category_path(@category, @question_category), notice: 'タイトルを変更しました。'
+    else
+      redirect_to category_question_category_path(@category, @question_category), alert: @question_category.errors.full_messages.join(', ')
+    end
   end
 
   def destroy

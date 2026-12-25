@@ -1,5 +1,6 @@
 class QuestionsController < ApplicationController
   before_action :authenticate_user!
+  before_action :require_owner, only: :destroy_all
 
   def show
     @question = Question.find(params[:id])
@@ -23,5 +24,12 @@ class QuestionsController < ApplicationController
     else
       redirect_to create_quiz_results_path
     end
+  end
+
+  # 問題集は残したまま、問題をすべて削除する（選択肢・成績・メモも削除される）
+  def destroy_all
+    question_category = QuestionCategory.find(params[:question_category_id])
+    question_category.questions.destroy_all
+    redirect_to category_question_category_path(question_category.category, question_category), notice: '問題をすべて削除しました。'
   end
 end

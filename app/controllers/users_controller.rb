@@ -1,6 +1,7 @@
 class UsersController < ApplicationController
   before_action :authenticate_user!
   before_action :require_self_or_owner, only: %i[show edit update destroy]
+  before_action :reject_owner_self_deletion, only: :destroy, if: -> { current_user.id == params[:id].to_i }
 
   def index
     redirect_to root_path unless current_user&.owner?
@@ -52,7 +53,7 @@ class UsersController < ApplicationController
 
   def user_params
     permitted = %i[name email]
-    permitted << :role if current_user.owner? # 役割を変更できるのはオーナーのみ
+    permitted << :role if current_user.owner? && @user != current_user # 役割を変更できるのはオーナーのみ。自分の役割は変更できない
     params.require(:user).permit(permitted)
   end
 end

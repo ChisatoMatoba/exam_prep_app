@@ -1,6 +1,6 @@
 Rails.application.routes.draw do
   # メール送信を使わないため、メールで再設定用リンクを送る画面（new, create）は公開しない
-  devise_for :users, skip: :passwords
+  devise_for :users, skip: :passwords, controllers: { registrations: 'registrations' }
   devise_scope :user do
     resource :password, only: %i[edit update], path: 'users/password', controller: 'devise/passwords', as: :user_password
   end
@@ -8,10 +8,11 @@ Rails.application.routes.draw do
   root to: 'home#index'
 
   resources :categories, only: [:index, :new, :create, :destroy] do
-    resources :question_categories, except: :index
+    resources :question_categories, except: %i[index edit]
   end
 
   resources :question_categories, only: [] do
+    delete :questions, to: 'questions#destroy_all' # 問題の全削除
 
     resources :questions, only: :show do
       resources :check_answers, only: :create # 回答チェック

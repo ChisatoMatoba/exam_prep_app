@@ -104,6 +104,13 @@ RSpec.describe 'Users', type: :request do
         expect(response).to have_http_status(:success)
         expect(Capybara.string(response.body)).to have_select('user[role]')
       end
+
+      it '自分の編集ページでは、役割の選択欄が表示されないこと' do
+        sign_in owner_user
+        get edit_user_path(owner_user)
+        expect(response.body).to include('自分の役割は変更できません')
+        expect(Capybara.string(response.body)).not_to have_select('user[role]')
+      end
     end
 
     context 'ユーザーが一般の場合' do
@@ -129,6 +136,20 @@ RSpec.describe 'Users', type: :request do
         patch user_path(other_user), params: { user: { role: 'admin' } }
         expect(response).to redirect_to(user_path(other_user))
         expect(other_user.reload).to be_admin
+      end
+
+      it 'ほかのオーナーがいても、自分の役割は変更できず、ほかの項目だけが更新されること' do
+        create(:user, :owner)
+        sign_in owner_user
+        patch user_path(owner_user), params: { user: { name: '新しい名前', role: 'general' } }
+        expect(owner_user.reload).to have_attributes(name: '新しい名前', role: 'owner')
+      end
+
+      it 'ほかのオーナーの役割を変更できること' do
+        other_owner = create(:user, :owner)
+        sign_in owner_user
+        patch user_path(other_owner), params: { user: { role: 'general' } }
+        expect(other_owner.reload).to be_general
       end
     end
 
@@ -188,6 +209,25 @@ RSpec.describe 'Users', type: :request do
         expect(flash[:notice]).to eq('他のユーザー を削除しました。')
       end
 
+      it 'ほかのオーナーがいても、どの経路でも自分は削除できないこと' do
+        create(:user, :owner)
+        [user_path(owner_user), user_registration_path].each do |path|
+          expect { delete path }.not_to change(User, :count)
+          expect(response).to redirect_to(user_path(owner_user))
+          expect(flash[:alert]).to eq('オーナーは自分のアカウントを削除できません。')
+        end
+      end
+
+      it '自分の削除ボタンだけが表示されないこと' do
+        get users_path
+        page = Capybara.string(response.body)
+        expect(page).to have_link('削除', href: user_path(other_user))
+        expect(page).not_to have_link('削除', href: user_path(owner_user))
+
+        get user_path(owner_user)
+        expect(Capybara.string(response.body)).not_to have_link('削除', href: user_path(owner_user))
+      end
+
       it '削除に失敗したとき、エラーメッセージが表示されること' do
         allow_any_instance_of(User).to receive(:destroy).and_return(false)
 
@@ -198,6 +238,15 @@ RSpec.describe 'Users', type: :request do
     end
 
     context 'ユーザーが一般の場合' do
+      it '自分を削除できること' do
+        [user_path(general_user), user_registration_path].each do |path|
+          user = path == user_registration_path ? create(:user) : general_user
+          sign_in user
+          expect { delete path }.to change(User, :count).by(-1)
+          expect(User.exists?(user.id)).to eq(false)
+        end
+      end
+
       it '他のユーザーは削除できないこと' do
         sign_in general_user
         expect { delete user_path(other_user) }.not_to change(User, :count)

@@ -40,6 +40,14 @@ RSpec.describe 'Quiz', type: :request do
       end
     end
 
+    context '問題集に問題がない場合' do
+      it '問題一覧に戻り、メッセージが表示されること' do
+        post question_category_start_quiz_path(create(:question_category), random: false)
+        expect(response).to redirect_to(categories_path)
+        expect(flash[:alert]).to eq('この問題集にはまだ問題がありません。')
+      end
+    end
+
     context '前回の回答が残っている場合' do
       it '回答がリセットされること' do
         post question_category_start_quiz_path(question_category, random: false)

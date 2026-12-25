@@ -1,3 +1,27 @@
+# 問題集アプリ
+
+[![RSpec Tests](https://github.com/ChisatoMatoba/exam_prep_app/actions/workflows/rspec_tests.yml/badge.svg?branch=main)](https://github.com/ChisatoMatoba/exam_prep_app/actions/workflows/rspec_tests.yml)
+[![Release](https://img.shields.io/github/v/release/ChisatoMatoba/exam_prep_app)](https://github.com/ChisatoMatoba/exam_prep_app/releases)
+![Ruby](https://img.shields.io/badge/Ruby-3.4-CC342D?logo=ruby&logoColor=white)
+![Rails](https://img.shields.io/badge/Rails-8.1-D30001?logo=rubyonrails&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952B3?logo=bootstrap&logoColor=white)
+
+さまざまな試験の対策に使える、選択式の問題集アプリです。csvファイルで問題を登録し、解いた成績と自分のメモを残しながら学習できます。
+
+問題一覧 | 解答・解説・メモ
+-- | --
+![問題一覧ページ](docs/images/question_list.png) | ![解答後に正解・解説・メモが表示されたページ](docs/images/answer.png)
+
+※画面の問題は、撮影用のサンプルです。
+
+## 主な機能
+- **csvファイルで問題を登録**: 画面から1ファイルずつ、またはコマンドで複数ファイルをまとめて登録できます
+- **順番どおり・ランダムの出題**: 正解が複数ある問題にも対応しています
+- **Markdown表示**: 問題文・選択肢・解説に、コードやリンク、箇条書きを使えます
+- **問題ごとのメモ**: 解説を読んで調べたことを書き足し、マイページで見返せます
+- **成績の記録**: 過去の成績と、一問ごとの正誤を確認できます
+- **役割による権限管理**: owner・admin・generalの3種類で、できることを分けています
 
 ## インストール
 1. このリポジトリをCloneして利用して下さい。

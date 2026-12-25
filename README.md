@@ -1,21 +1,53 @@
 
 ## インストール
 1. このリポジトリをCloneして利用して下さい。
-2. 問題と正解のデータセット(csvファイル)は公開していません。自身で用意するか、知り合いの方は個人的に問い合わせて下さい。
-- 現在提供可能なデータセット
-  - Ruby Silver
-    - 基礎力確認問題（30問）
-    - 模擬試験（50問）
-    - [公式の模擬試験（50問）](https://github.com/ruby-association/prep-test/blob/version3/silver_ja.md)
+2. 問題と正解のデータセット(csvファイル)は公開していません。自身で用意するか、アプリ作者と知り合いの方は個人的に問い合わせて下さい。
+
+### セットアップ
+事前に、Ruby（バージョンは[.ruby-version](.ruby-version)を参照）とMySQLを用意して下さい。
+
+(1) gemをインストール
+```bash
+bundle install
+```
+
+(2) 環境変数を設定
+```bash
+cp .env.example .env
+```
+
+`.env` に以下を記入します。
+
+変数名 | 内容
+-- | --
+DATABASE_PASSWORD | MySQLのrootユーザーのパスワード
+OWNER_EMAIL | 最初に作成されるownerのメールアドレス（ALLOWED_EMAIL_DOMAINと同じドメインにする）
+OWNER_PASSWORD | ownerのパスワード（6文字以上）
+OWNER_NAME | ownerの名前
+ALLOWED_EMAIL_DOMAIN | 登録を許可するメールアドレスのドメイン（例: `@example.com`）
+
+MySQLには、rootユーザーで `/tmp/mysql.sock` に接続します。環境が異なる場合は[config/database.yml](config/database.yml)を変更して下さい。
+
+(3) データベースを作成（ownerユーザーも作成されます）
+```bash
+bin/rails db:prepare
+```
+
+(4) サーバーを起動し、 http://localhost:3000 にアクセス
+```bash
+bin/rails server
+```
 
 ## 使い方
 ### 1. ユーザー登録
 成績管理のために必要です。
 
 ### 2. 問題作成
-(1) 問題一覧ページから問題集名を登録
+(1) 問題一覧ページからカテゴリを作成（ownerのみ）
 
-(2)問題詳細ページからアクセスできる[CSVアップロードガイドライン](app/views/home/csv_upload_guidelines.html)を参考に、csvファイルを用意してアップロードして下さい。
+(2) 問題一覧ページから、カテゴリの中に問題集を作成（owner・adminのみ）
+
+(3) 問題集詳細ページからアクセスできる[CSVアップロードガイドライン](app/views/home/csv_upload_guidelines.html)を参考に、csvファイルを用意してアップロードして下さい。
 
 ### 3. 問題を解く
 (1) 1問目から順に解くか、ランダムで解くかを選べます

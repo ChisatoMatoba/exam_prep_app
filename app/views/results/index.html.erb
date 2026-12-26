@@ -7,6 +7,9 @@
     <h5>問題数: <%= @quiz_results.count %></h5>
     <h5>正答率: <%= @accuracy_rate %> %</h5>
     <h5>実施日時: <%= format_session_timestamp(@session_ts) %></h5>
+    <% if @retry_count.positive? %>
+      <%= button_to "間違えた問題だけやり直す（#{@retry_count}問）", retry_quiz_result_path(@session_ts), class: "btn btn-primary mt-3" %>
+    <% end %>
   </div>
 
   <div class="content">

@@ -47,6 +47,7 @@
           <th>正解数</th>
           <th>正解率</th>
           <th></th>
+          <th></th>
       </thead>
       <tbody>
         <% @quiz_results.each do |result| %>
@@ -57,6 +58,11 @@
             <td><%= result.total_questions %></td>
             <td><%= result.correct_answers %></td>
             <td><%= (result.correct_answers.to_f / result.total_questions * 100).round(2) %>%</td>
+            <td>
+              <% if @user == current_user && result.correct_answers < result.total_questions %>
+                <%= button_to '間違えた問題だけやり直す', retry_quiz_result_path(result.session_ts), class: "btn btn-primary btn-sm" %>
+              <% end %>
+            </td>
             <td><%= link_to '削除', result_path(result.session_ts, user_id: @user.id), data: { turbo_method: :delete, turbo_confirm: "結果を削除します。よろしいですか？"}, class: "btn btn-danger" %></td>
           </tr>
         <% end %>

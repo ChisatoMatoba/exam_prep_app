@@ -11,5 +11,11 @@ class QuizResult < ApplicationRecord
         .group(:session_ts, :question_category_id)
         .order(session_ts: :desc)
     end
+
+    # 指定したセッションで間違えた問題のIDを、解いた順に返す
+    # 同じ問題が重複していると、次の問題に進めなくなるため取り除く
+    def incorrect_question_ids(session_ts)
+      where(session_ts: session_ts, is_correct: false).order(:id).pluck(:question_id).uniq
+    end
   end
 end

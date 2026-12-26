@@ -60,6 +60,66 @@ RSpec.describe 'Quiz', type: :request do
     end
   end
 
+  describe 'POST /results/:id/retry_quiz' do
+    let(:session_ts) { 20_250_601_030_000 }
+
+    def create_result(question, is_correct:, user: self.user)
+      create(:quiz_result, user: user, question: question, question_category: question_category, is_correct: is_correct, session_ts: session_ts)
+    end
+
+    it '間違えた問題だけが出題され、やり直した結果が新しい成績として登録されること' do
+      create_result(questions.first, is_correct: true)
+      create_result(questions.second, is_correct: false)
+      create_result(questions.third, is_correct: false)
+
+      post retry_quiz_result_path(session_ts)
+      expect(session[:question_ids]).to eq([questions.second.id, questions.third.id])
+      expect(response).to redirect_to(quiz_paths.first)
+      follow_redirect!
+      expect(response.body).to include('(1 / 2)')
+
+      answer(questions.second, correct: true)
+      get next_question_category_question_path(question_category, questions.second)
+      expect(response).to redirect_to(quiz_paths.second)
+      answer(questions.third, correct: false)
+      get next_question_category_question_path(question_category, questions.third)
+
+      expect { follow_redirect! }.to change(user.quiz_results, :count).by(2)
+      # 元の成績は変わらない
+      expect(user.quiz_results.incorrect_question_ids(session_ts)).to eq([questions.second.id, questions.third.id])
+    end
+
+    it '前回の回答がリセットされること' do
+      create_result(questions.first, is_correct: false)
+      post question_category_start_quiz_path(question_category, random: false)
+      answer(questions.second, correct: true)
+
+      post retry_quiz_result_path(session_ts)
+      expect(session[:results]).to be_nil
+    end
+
+    context '間違えた問題がない場合' do
+      it 'マイページに戻り、メッセージが表示されること' do
+        create_result(questions.first, is_correct: true)
+
+        post retry_quiz_result_path(session_ts)
+        expect(response).to redirect_to(user_path(user))
+        expect(flash[:alert]).to eq('やり直す問題が見つかりませんでした。')
+      end
+    end
+
+    context '他のユーザーの成績の場合' do
+      it 'オーナーでも、やり直せないこと' do
+        create_result(questions.first, is_correct: false, user: create(:user))
+        sign_in create(:user, :owner)
+
+        post retry_quiz_result_path(session_ts)
+        expect(session[:question_ids]).to be_nil
+        expect(flash[:alert]).to eq('やり直す問題が見つかりませんでした。')
+      end
+    end
+  end
+
   describe 'GET /question_categories/:question_category_id/questions/:id' do
     it '問題文と選択肢、何問目かが表示されること' do
       post question_category_start_quiz_path(question_category, random: false)

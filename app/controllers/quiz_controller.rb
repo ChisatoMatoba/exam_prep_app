@@ -14,6 +14,18 @@ class QuizController < ApplicationController
     redirect_to question_category_question_path(@question_category, session[:question_ids].first)
   end
 
+  # 自分の過去の成績から、そのときに間違えた問題だけでクイズを作成する
+  # params[:id] はセッションタイムスタンプ
+  def retry_incorrect
+    question_ids = current_user.quiz_results.incorrect_question_ids(params[:id])
+    return redirect_to user_path(current_user), alert: 'やり直す問題が見つかりませんでした。' if question_ids.empty?
+
+    reset_session_for_quiz
+    session[:question_ids] = question_ids
+    first_question = Question.find(question_ids.first)
+    redirect_to question_category_question_path(first_question.question_category_id, first_question)
+  end
+
   private
 
   def reset_session_for_quiz

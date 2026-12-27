@@ -56,6 +56,16 @@ RSpec.describe 'Users', type: :request do
         expect(response.body).to include('一般ユーザーさんのマイページ', '基礎力確認問題', '2025-06-01 12:00:00', '66.67%')
       end
 
+      it '間違えた問題がある成績にだけ、やり直すボタンが表示されること' do
+        create(:quiz_result, user: general_user, question_category: question_category, question: question1, is_correct: false, session_ts: 20_250_601_030_000)
+        create(:quiz_result, user: general_user, question_category: question_category, question: question2, is_correct: true, session_ts: 20_250_602_030_000)
+
+        get user_path(general_user)
+        page = Capybara.string(response.body)
+        expect(page).to have_button('間違えた問題だけやり直す', count: 1)
+        expect(page).to have_css("form[action='#{retry_quiz_result_path(20_250_601_030_000)}'][method='post']")
+      end
+
       it '自分のメモだけが表示されること' do
         create(:memo, user: general_user, question: question1, content: '自分のメモ')
         create(:memo, user: other_user, question: question1, content: '他人のメモ')
@@ -80,6 +90,17 @@ RSpec.describe 'Users', type: :request do
         get user_path(other_user)
         expect(response).to have_http_status(:success)
         expect(response.body).to include('他のユーザーさんのマイページ')
+      end
+
+      it 'オーナーでも、他のユーザーの成績にはやり直すボタンが表示されないこと' do
+        question = create(:question)
+        create(:quiz_result, user: other_user, question: question, question_category: question.question_category, is_correct: false,
+                             session_ts: 20_250_601_030_000)
+        sign_in owner_user
+
+        get user_path(other_user)
+        expect(response.body).to include('2025-06-01 12:00:00')
+        expect(Capybara.string(response.body)).to have_no_button('間違えた問題だけやり直す')
       end
 
       it 'オーナーでも、他のユーザーのメモは見るだけで、編集・削除のボタンは表示されないこと' do

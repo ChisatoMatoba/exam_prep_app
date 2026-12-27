@@ -59,4 +59,29 @@ RSpec.describe QuizResult, type: :model do
       expect(subject.to_a.size).to eq(3)
     end
   end
+
+  describe 'self.incorrect_question_ids' do
+    let(:user) { create(:user) }
+    let(:questions) { create_list(:question, 3) }
+    let(:session_ts) { 20_250_601_030_000 }
+
+    def create_result(question, is_correct:, session_ts: self.session_ts)
+      create(:quiz_result, user: user, question: question, question_category: question.question_category, is_correct: is_correct, session_ts: session_ts)
+    end
+
+    it '指定したセッションで間違えた問題だけを、解いた順に返すこと' do
+      create_result(questions.third, is_correct: false)
+      create_result(questions.second, is_correct: true)
+      create_result(questions.first, is_correct: false)
+      create_result(questions.second, is_correct: false, session_ts: session_ts + 1)
+
+      expect(user.quiz_results.incorrect_question_ids(session_ts)).to eq([questions.third.id, questions.first.id])
+    end
+
+    it '同じ問題が重複して登録されていても、1回だけ返すこと' do
+      2.times { create_result(questions.first, is_correct: false) }
+
+      expect(user.quiz_results.incorrect_question_ids(session_ts)).to eq([questions.first.id])
+    end
+  end
 end

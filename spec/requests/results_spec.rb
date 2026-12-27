@@ -22,6 +22,41 @@ RSpec.describe 'Results', type: :request do
       expect(Capybara.string(response.body)).to have_link('←問題一覧に戻る', href: categories_path)
     end
 
+    describe '間違えた問題をやり直すボタン' do
+      def create_results(user, *answers)
+        answers.each do |is_correct|
+          create(:quiz_result, user: user, question_category: question_category, is_correct: is_correct, session_ts: session_ts,
+                               question: create(:question, question_category: question_category))
+        end
+      end
+
+      it '間違えた問題があるとき、問題数つきで表示されること' do
+        create_results(user, true, false, false)
+
+        get results_path(session_ts: session_ts)
+        page = Capybara.string(response.body)
+        expect(page).to have_button('間違えた問題だけやり直す（2問）')
+        expect(page).to have_css("form[action='#{retry_quiz_result_path(session_ts)}'][method='post']")
+      end
+
+      it '全問正解のときは表示されないこと' do
+        create_results(user, true, true)
+
+        get results_path(session_ts: session_ts)
+        expect(Capybara.string(response.body)).to have_no_button('間違えた問題だけやり直す')
+      end
+
+      it 'オーナーが他のユーザーの成績を見るときは表示されないこと' do
+        other_user = create(:user)
+        create_results(other_user, false)
+        sign_in create(:user, :owner)
+
+        get results_path(session_ts: session_ts, user_id: other_user.id)
+        expect(response).to have_http_status(:success)
+        expect(Capybara.string(response.body)).to have_no_button('間違えた問題だけやり直す')
+      end
+    end
+
     context '他のユーザーの成績の場合' do
       let(:other_user) { create(:user) }
 

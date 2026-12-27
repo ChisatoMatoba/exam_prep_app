@@ -20,6 +20,9 @@ class ResultsController < ApplicationController
     correct_answers_count = @quiz_results.where(is_correct: true).count
     total_questions_count = @quiz_results.count
     @accuracy_rate = (correct_answers_count.to_f / total_questions_count * 100).round(2)
+
+    # やり直せるのは自分の成績だけ
+    @retry_count = target_user == current_user ? @quiz_results.incorrect_question_ids(@session_ts).size : 0
   end
 
   def show

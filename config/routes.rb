@@ -32,6 +32,10 @@ Rails.application.routes.draw do
     collection do
       get :create_quiz, to: 'results#create_quiz_results' # クイズ結果登録アクション
     end
+
+    member do
+      post :retry_quiz, to: 'quiz#retry_incorrect' # 間違えた問題だけのクイズ開始アクション
+    end
   end
 
   resources :users, only: [:index, :show, :edit, :update, :destroy] do
